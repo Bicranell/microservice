@@ -36,10 +36,6 @@ export default function ProductListPage() {
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
           <HeroSection />
-
-          <AsyncView loading={loading} error={error} onRetry={reload}>
-            {/* Konten produk tetap seperti sebelumnya */}
-          </AsyncView>
         </div>
         <AsyncView loading={loading} error={error} onRetry={reload}>
           {data && (

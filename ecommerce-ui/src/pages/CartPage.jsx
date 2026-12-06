@@ -1,6 +1,5 @@
-// src/pages/CartPage.jsx
-
 import { useState } from "react";
+import { useAuth } from "../auth/AuthContext";
 import { getCartDetail } from "../api/aggregate";
 import { clearCart, removeCartItem, updateCartItem } from "../api/cartApi";
 import AsyncView from "../components/AsyncView";
@@ -10,7 +9,12 @@ import { describeError, formatRupiah } from "../utils/format";
 const stepBtn =
   "grid h-9 w-9 place-items-center text-stone-700 transition hover:bg-emerald-700 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-stone-700";
 
-export default function CartPage({ userId }) {
+export default function CartPage() {
+  // Mengambil user dari AuthContext
+  const { user } = useAuth();
+  const userId = user.id;
+
+  // Mengambil detail keranjang berdasarkan user yang login
   const { loading, data, error, reload } = useAsync(
     () => getCartDetail(userId),
     [userId],
@@ -20,6 +24,7 @@ export default function CartPage({ userId }) {
 
   async function run(action) {
     setActionError(null);
+
     try {
       await action();
 

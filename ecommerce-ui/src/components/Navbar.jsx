@@ -1,8 +1,5 @@
-// src/components/Navbar.jsx
-
 import { NavLink } from "react-router-dom";
-
-const USERS = [1, 2, 3, 4, 5];
+import { useAuth } from "../auth/AuthContext";
 
 const linkClass = ({ isActive }) =>
   `text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors duration-200 ${
@@ -11,12 +8,14 @@ const linkClass = ({ isActive }) =>
       : "text-stone-500 hover:text-emerald-800"
   }`;
 
-export default function Navbar({ userId, onUserChange, cartCount = 0 }) {
+export default function Navbar({ cartCount = 0 }) {
+  const { user, logout } = useAuth();
+
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FAF8F5]/90 backdrop-blur-md">
       <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:px-8">
         {/* Navigasi kiri */}
-        <nav className="flex items-center gap-5 sm:gap-8 unders">
+        <nav className="flex items-center gap-5 sm:gap-8">
           <NavLink to="/" end className={linkClass}>
             Produk
           </NavLink>
@@ -28,29 +27,37 @@ export default function Navbar({ userId, onUserChange, cartCount = 0 }) {
           className="font-display text-2xl uppercase tracking-[0.12em] text-stone-900 sm:text-[28px]"
         >
           Hua
-          <span className="text-emerald-800 font-bold ">HUA</span>
+          <span className="font-bold text-emerald-800">HUA</span>
         </NavLink>
 
-        {/* Kanan: Pilih user & Icon Keranjang */}
+        {/* Bagian kanan */}
         <div className="flex items-center justify-end gap-3 sm:gap-4">
-          <label className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-stone-500">
-            <span className="hidden sm:inline">User</span>
+          {/* Informasi user dan tombol login/logout */}
+          {user ? (
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-stone-600 sm:inline">
+                {user.name}
+                {user.role === "admin" && " (admin)"}
+              </span>
 
-            <select
-              value={userId}
-              onChange={(e) => onUserChange(Number(e.target.value))}
-              className="h-8 cursor-pointer rounded-lg border border-stone-300/90 bg-white px-2.5 text-xs font-semibold text-stone-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-stone-700 transition hover:border-rose-500 hover:bg-rose-50 hover:text-rose-700"
+              >
+                Keluar
+              </button>
+            </div>
+          ) : (
+            <NavLink
+              to="/login"
+              className="rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:bg-emerald-800"
             >
-              {USERS.map((id) => (
-                <option key={id} value={id}>
-                  {id}
-                </option>
-              ))}
-            </select>
-          </label>
+              Masuk
+            </NavLink>
+          )}
 
-          {/* Icon Keranjang di Sudut Kanan */}
-
+          {/* Icon keranjang */}
           <NavLink
             to="/cart"
             aria-label={`Keranjang Belanja, ${cartCount} barang`}

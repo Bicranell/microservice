@@ -160,18 +160,34 @@ services:
       retries: 5
       start_period: 30s
       timeout: 5s
-  gateway:
-    build: ./gateway
+  ecommerce-ui:
+    build:
+      context: ./ecommerce-ui
+      dockerfile: Dockerfile
     ports:
-      - "8080:8080"
-    environment:
-      PRODUCT_URL: http://product-service:3000
-      CART_URL: http://cart-service:3001
-      REVIEW_URL: http://review-service:3002
+      - "5173:5173"
     depends_on:
       - product-service
       - cart-service
       - review-service
+      - order-service
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    env_file:
+    - ./gateway/.env
+    environment:
+      PRODUCT_URL: http://product-service:3000
+      CART_URL: http://cart-service:3001
+      REVIEW_URL: http://review-service:3002
+      ORDER_URL: http://order-service:3003
+    depends_on:
+      - product-service
+      - cart-service
+      - review-service
+      - order-service
+
 volumes:
   product-db-data:
   cart-db-data:

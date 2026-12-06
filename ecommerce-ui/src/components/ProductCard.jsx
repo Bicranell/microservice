@@ -3,7 +3,7 @@ import { formatRupiah } from "../utils/format";
 import StarRating from "./StarRating";
 import ProductImage from "./ProductImage";
 export default function ProductCard({ product }) {
-  const { id, name, price, stock, rating, image } = product;
+  const { id, name, price, stock, rating } = product;
   const average = Number(rating?.average_rating) || 0;
   const total = Number(rating?.total_reviews) || 0;
   const link = (

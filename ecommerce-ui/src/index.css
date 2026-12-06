@@ -1,4 +1,22 @@
 @import "tailwindcss";
+/* .navbar .user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.alert-info {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+button.danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+.form input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+} */
 /* :root {
   --indigo: #4338ca;
   --text: #1e293b;

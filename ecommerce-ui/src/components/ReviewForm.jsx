@@ -1,8 +1,14 @@
 import { useState } from "react";
+import { useAuth } from "../auth/AuthContext";
 import { createReview } from "../api/reviewApi";
 import { describeError } from "../utils/format";
 
-export default function ReviewForm({ productId, userId, onCreated }) {
+export default function ReviewForm({ productId, onCreated }) {
+  // Mengambil user dari AuthContext
+  const { user } = useAuth();
+
+  const userId = user?.id;
+
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -10,6 +16,14 @@ export default function ReviewForm({ productId, userId, onCreated }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    // Pastikan pengguna sudah login
+    if (!user) {
+      setError(
+        new Error("Silakan login terlebih dahulu untuk menulis review."),
+      );
+      return;
+    }
 
     setSubmitting(true);
     setError(null);
@@ -35,14 +49,11 @@ export default function ReviewForm({ productId, userId, onCreated }) {
     <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
       {/* Header */}
       <div className="border-b border-stone-200/80 pb-4">
-        <span className="inline-block rounded-lg   bg-gray-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-800">
-          User {userId}
+        <span className="inline-block rounded-lg bg-gray-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-800">
+          {user ? `User ${userId}` : "Pengunjung"}
         </span>
-        <h3 className="mt-2 text-lg font-bold text-stone-900">Tulis Review</h3>
 
-        {/* <p className="mt-1 text-sm text-stone-500">
-          Bagikan pengalamanmu menggunakan produk ini
-        </p> */}
+        <h3 className="mt-2 text-lg font-bold text-stone-900">Tulis Review</h3>
       </div>
 
       {/* Rating */}
@@ -90,10 +101,14 @@ export default function ReviewForm({ productId, userId, onCreated }) {
       {/* Submit */}
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || !user}
         className="h-11 w-full rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "Mengirim..." : "Kirim Review"}
+        {!user
+          ? "Login untuk Review"
+          : submitting
+            ? "Mengirim..."
+            : "Kirim Review"}
       </button>
     </form>
   );
