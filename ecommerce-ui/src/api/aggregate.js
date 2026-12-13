@@ -1,13 +1,14 @@
-import { request } from "./http";
 import { getCart } from "./cartApi";
+import { request } from "./http";
 import { getProduct } from "./productApi";
 import { getProductReviews } from "./reviewApi";
-
-/// Daftar produk beserta ringkasan rating.
-// Penggabungan sekarang dilakukan gateway: browser cukup memanggil /catalog satu kali.
+const PRODUCT_URL = import.meta.env.VITE_PRODUCT_URL;
+// Daftar produk beserta ringkasan rating.
+// Penggabungannya dikerjakan gateway lewat /catalog, jadi browser cukup 1 panggilan.
+// meta.stale: daftar produk berasal dari cadangan. meta.degraded: service yang sedang bermasalah.
 export async function getProductsWithRating() {
-  const response = await request(import.meta.env.VITE_PRODUCT_URL, "/catalog");
-  return response.data;
+  const { data, meta } = await request(PRODUCT_URL, "/catalog");
+  return { products: data, meta };
 }
 
 // Detail satu produk beserta review-nya.

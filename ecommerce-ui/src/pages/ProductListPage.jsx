@@ -3,6 +3,7 @@ import AsyncView from "../components/AsyncView";
 import ProductCard from "../components/ProductCard";
 import { useAsync } from "../hooks/useAsync";
 import HeroSection from "../components/HeroSection";
+
 function SectionHeading({ title }) {
   return (
     <div className="mb-8 border-b border-stone-200/80 pb-5">
@@ -20,26 +21,36 @@ function SectionHeading({ title }) {
 export default function ProductListPage() {
   const { loading, data, error, reload } = useAsync(getProductsWithRating);
 
-  const sortedProducts = data
-    ? [...data].sort(
+  const sortedProducts = data?.products
+    ? [...data.products].sort(
         (a, b) =>
           (b.rating?.average_rating ?? 0) - (a.rating?.average_rating ?? 0),
       )
     : [];
 
-  // 4 produk terbaik
+  // 3 produk terbaik
   const bestsellers = sortedProducts.slice(0, 3);
+
   // Semua produk
   const otherProducts = sortedProducts;
+
   return (
     <main className="min-h-screen bg-[#FAF8F5] pb-20">
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
           <HeroSection />
         </div>
+
         <AsyncView loading={loading} error={error} onRetry={reload}>
           {data && (
             <>
+              {data.meta?.stale && (
+                <p className="alert alert-info">
+                  Daftar produk ditampilkan dari data terakhir yang tersimpan.
+                  Stok dan harga mungkin belum yang terbaru.
+                </p>
+              )}
+
               {/* PRODUK UNGGULAN */}
               <section className="mt-4">
                 <SectionHeading title="Produk Unggulan" />

@@ -8,9 +8,9 @@ const ALL = [...READ, ...WRITE];
 // ownerInPath / ownerInBody = user_id di request harus sama dengan user yang login
 const rules = [
   // Siapa saja boleh membaca katalog dan review
-  { methods: READ, path: /^\/catalog$/, access: "public" },
   { methods: READ, path: /^\/products(\/\d+)?$/, access: "public" },
   { methods: READ, path: /^\/reviews\/product\/\d+$/, access: "public" },
+  { methods: READ, path: /^\/catalog$/, access: "public" },
   { methods: READ, path: /^\/reviews\/[0-9a-f]{24}$/, access: "public" },
   // Pemilik review boleh mengubah atau menghapus review miliknya.
   // Kepemilikan diperiksa review-service lewat header X-User-Id dari gateway.
