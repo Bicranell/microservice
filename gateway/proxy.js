@@ -6,6 +6,8 @@ import { config } from "./config.js";
 import { UpstreamError, sendFailure } from "./failures.js";
 import { CircuitOpenError } from "./failures.js";
 import { upstreams } from "./upstream.js";
+import { log } from "./logger.js";
+import { metrics } from "./metrics.js";
 export function serviceProxy({ path, service, forwardIdentity }) {
   const { name, url } = config.services[service];
   const { breaker } = upstreams[service];
@@ -13,12 +15,22 @@ export function serviceProxy({ path, service, forwardIdentity }) {
   function settle(req, ok) {
     if (req.circuitSettled) return;
     req.circuitSettled = true;
+    metrics.upstreamCalls.inc({ upstream: name, outcome: ok ? "ok" : "error" });
+    metrics.upstreamDuration.observe(
+      { upstream: name },
+      (Date.now() - req.startedAt) / 1000,
+    );
     if (ok) breaker.recordSuccess();
     else breaker.recordFailure();
   }
   // Pintu masuk: kalau circuit sedang terbuka, tolak sebelum menyentuh service.
   function guard(req, res, next) {
     if (!breaker.tryAcquire()) {
+      log.warn("request ditolak circuit breaker", {
+        upstream: name,
+        retryAfterMs: breaker.snapshot().retryAfterMs,
+      });
+      metrics.upstreamCalls.inc({ upstream: name, outcome: "rejected" });
       return sendFailure(
         res,
         new CircuitOpenError(name, breaker.snapshot().retryAfterMs),
@@ -52,6 +64,11 @@ export function serviceProxy({ path, service, forwardIdentity }) {
             code: timeout ? "TIMEOUT" : "NETWORK",
           },
         );
+        log.warn("proxy gagal menghubungi service", {
+          upstream: name,
+          code: failure.code,
+          ms: waited,
+        });
         settle(req, false);
         sendFailure(res, failure);
       },

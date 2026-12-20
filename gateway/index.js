@@ -2,15 +2,22 @@ import cors from "cors";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { fixRequestBody } from "http-proxy-middleware";
+import { accessLog } from "./accesslog.js";
 import { authenticate, login, rejectUnauthenticated } from "./auth.js";
 import { catalog } from "./catalog.js";
 import { config } from "./config.js";
+import { requestContext } from "./context.js";
 import { sendFailure } from "./failures.js";
+import { log } from "./logger.js";
+import { registry, stats } from "./metrics.js";
 import { authorize } from "./policy.js";
 import { serviceProxy } from "./proxy.js";
 import { upstreams } from "./upstream.js";
 const app = express();
-app.use(cors());
+// Browser hanya boleh membaca header response yang disebut di sini.
+app.use(cors({ exposedHeaders: ["X-Request-Id"] }));
+app.use(requestContext);
+app.use(accessLog);
 // Login dan profil dijawab oleh gateway sendiri, bukan diteruskan ke service.
 const loginLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -38,6 +45,16 @@ app.get("/health/circuits", (req, res) => {
     ),
   });
 });
+// Metrics dalam format teks Prometheus, khusus admin.
+app.get("/metrics", (req, res) => {
+  res
+    .set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+    .send(registry.render());
+});
+// Ringkasan yang sama dalam JSON, dibaca oleh tools/monitor.js.
+app.get("/health/stats", (req, res) => {
+  res.json({ message: "Berhasil", data: stats() });
+});
 // Endpoint gabungan yang dikerjakan gateway sendiri.
 app.use(catalog);
 // Sebelum diteruskan, buang header identitas dari client, lalu isi dengan
@@ -50,6 +67,8 @@ function forwardIdentity(proxyReq, req) {
     proxyReq.setHeader("X-User-Id", String(req.user.id));
     proxyReq.setHeader("X-User-Role", req.user.role);
   }
+  // ID request ikut ke service supaya satu request bisa ditelusuri di semua log.
+  proxyReq.setHeader("X-Request-Id", req.id);
   // Kalau body sudah dibaca gateway, kirim ulang ke service.
   fixRequestBody(proxyReq, req);
 }
@@ -70,13 +89,16 @@ app.use((error, req, res, next) => {
       .json({ message: "Body request harus berupa JSON yang valid" });
   }
   if (sendFailure(res, error)) return;
-  console.error(error);
+  log.error("kesalahan tak terduga di gateway", { error, stack: error.stack });
   res.status(500).json({ message: "Terjadi kesalahan di gateway" });
 });
 app.listen(config.port, (error) => {
   if (error) {
-    console.error(`Gateway gagal berjalan: ${error.message}`);
+    log.error("Gateway gagal berjalan", { error });
     process.exit(1);
   }
-  console.log(`Gateway di http://localhost:${config.port}`);
+  log.info(`Gateway di http://localhost:${config.port}`, {
+    port: config.port,
+    logLevel: config.logLevel,
+  });
 });

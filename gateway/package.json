@@ -4,8 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node --env-file=.env index.js"
+    "test": "node --test \"test/*.test.js\"",
+    "start": "node --env-file=.env index.js",
+    "stubs": "node tools/stubs.js",
+    "monitor": "node --env-file=.env tools/monitor.js"
   },
   "keywords": [],
   "author": "",

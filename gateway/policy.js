@@ -11,14 +11,10 @@ const rules = [
   { methods: READ, path: /^\/products(\/\d+)?$/, access: "public" },
   { methods: READ, path: /^\/reviews\/product\/\d+$/, access: "public" },
   { methods: READ, path: /^\/catalog$/, access: "public" },
-  { methods: READ, path: /^\/reviews\/[0-9a-f]{24}$/, access: "public" },
-  // Pemilik review boleh mengubah atau menghapus review miliknya.
-  // Kepemilikan diperiksa review-service lewat header X-User-Id dari gateway.
-  {
-    methods: ["PUT", "DELETE"],
-    path: /^\/reviews\/[0-9a-f]{24}$/,
-    access: "login",
-  },
+  // Keadaan circuit breaker khusus admin
+  { methods: READ, path: /^\/health\/circuits$/, access: "admin" },
+  { methods: READ, path: /^\/metrics$/, access: "admin" },
+  { methods: READ, path: /^\/health\/stats$/, access: "admin" },
   // Mengubah produk khusus admin
   { methods: WRITE, path: /^\/products(\/\d+)?$/, access: "admin" },
   // Harus login, dan datanya harus milik sendiri

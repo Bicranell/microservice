@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { findUser } from "./users.js";
-
+import { log } from "./logger.js";
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET) {
   console.error(
@@ -30,8 +30,15 @@ export async function login(req, res) {
     user?.passwordHash ?? DUMMY_HASH,
   );
   if (!user || !passwordOk) {
+    // Username yang diketik tidak dicatat: orang sering salah mengetik password di kolom itu.
+    log.warn("login gagal", { requestId: req.id, ip: req.ip });
     return res.status(401).json({ message: "Username atau password salah" });
   }
+  log.info("login berhasil", {
+    requestId: req.id,
+    userId: user.id,
+    ip: req.ip,
+  });
   const token = jwt.sign({ role: user.role, name: user.name }, SECRET, {
     algorithm: "HS256",
     subject: String(user.id),

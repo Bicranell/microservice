@@ -22,6 +22,7 @@ export async function retry(
     random = Math.random,
     wait = sleep,
     now = Date.now,
+    onRetry = () => {},
   },
 ) {
   const deadline = now() + budgetMs;
@@ -36,6 +37,7 @@ export async function retry(
         delay = Math.max(delay, error.retryAfterMs);
       // Sisa anggaran tidak cukup untuk menunggu lalu mencoba lagi: berhenti sekarang.
       if (delay >= deadline - now()) throw error;
+      onRetry({ attempt: attempt + 1, delayMs: delay, error });
       await wait(delay);
     }
   }
@@ -50,22 +52,30 @@ export function createBreaker({
   resetMs = 10_000,
   isFailure = () => true,
   now = Date.now,
+  onStateChange = () => {},
 }) {
   let state = "closed";
   let failures = 0;
   let openedAt = 0;
   let probing = false; // true selama request percobaan di half-open masih berjalan
   const retryAfterMs = () => Math.max(0, openedAt + resetMs - now());
+  // Semua perpindahan keadaan lewat satu pintu supaya setiap perpindahan bisa dilaporkan.
+  function setState(next) {
+    if (next === state) return;
+    const from = state;
+    state = next;
+    onStateChange({ name, from, to: next });
+  }
   function open() {
-    state = "open";
     openedAt = now();
     probing = false;
+    setState("open");
   }
   // Meminta izin sebelum memanggil service. false berarti ditolak.
   function tryAcquire() {
     if (state === "open") {
       if (retryAfterMs() > 0) return false;
-      state = "half-open";
+      setState("half-open");
       probing = false;
     }
     if (state === "half-open") {
@@ -79,7 +89,7 @@ export function createBreaker({
     if (state === "open") return;
     failures = 0;
     probing = false;
-    state = "closed";
+    setState("closed");
   }
   function recordFailure() {
     if (state === "half-open") return open();

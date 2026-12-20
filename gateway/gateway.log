@@ -1,0 +1,1 @@
+{"time":"2026-12-20T05:38:22.120Z","level":"error","msg":"Gateway gagal berjalan","service":"gateway","error":{"name":"Error","message":"listen EADDRINUSE: address already in use :::8080","code":"EADDRINUSE"}}
