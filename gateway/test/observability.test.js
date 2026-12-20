@@ -1158,7 +1158,7 @@ async function login(credentials) {
 }
 
 async function chaosSet(port, config) {
-  const res = await fetch(`http://127.0.0.1:${port}/chaos`, {
+  const res = await fetch(`http://127.0.0.1:${port}/__chaos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(config),
@@ -1167,7 +1167,7 @@ async function chaosSet(port, config) {
 }
 
 async function chaosConfig(port) {
-  const res = await fetch(`http://127.0.0.1:${port}/chaos`);
+  const res = await fetch(`http://127.0.0.1:${port}/__chaos`);
   return res.json();
 }
 
